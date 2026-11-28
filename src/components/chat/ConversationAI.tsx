@@ -15,6 +15,9 @@ export const ConversationAI: React.FC = () => {
     error,
     handleSendMessage,
     loadConversation,
+    conversationId,
+    responseLanguage,
+    setResponseLanguage,
   } = useSharedChat();
 
   useEffect(() => {
@@ -62,7 +65,12 @@ export const ConversationAI: React.FC = () => {
         />
 
         {mappedMessages.map((msg) => (
-          <ChatMessage key={msg.id} message={msg} />
+          <ChatMessage
+            key={msg.id}
+            message={msg}
+            speechLang={responseLanguage}
+            conversationId={conversationId}
+          />
         ))}
 
         {isLoading && (
@@ -85,6 +93,8 @@ export const ConversationAI: React.FC = () => {
           onSendMessage={handleSendMessage}
           disabled={isLoading}
           initialValue={draftQuery}
+          language={responseLanguage}
+          onLanguageChange={setResponseLanguage}
         />
       </div>
     </div>

@@ -5,16 +5,20 @@ export interface ChatInputProps {
   onSendMessage: (message: string) => void;
   disabled?: boolean;
   initialValue?: string;
+  language: string;
+  onLanguageChange: (code: string) => void;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({
   onSendMessage,
   disabled,
   initialValue = '',
+  language,
+  onLanguageChange,
 }) => {
   const [input, setInput] = useState(initialValue);
   const [isListening, setIsListening] = useState<boolean>(false);
-  const [selectedLang, setSelectedLang] = useState<string>('en-US');
+  const selectedLang = language;
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
@@ -98,8 +102,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
         <select
           value={selectedLang}
-          onChange={(e) => setSelectedLang(e.target.value)}
+          onChange={(e) => onLanguageChange(e.target.value)}
           className="text-[11px] bg-transparent text-textSecondary outline-none cursor-pointer hover:text-textPrimary transition-colors"
+          title="Voice input and reply language"
+          aria-label="Voice input and reply language"
         >
           <option value="en-US">English (US)</option>
           <option value="hi-IN">Hindi (हिन्दी)</option>
