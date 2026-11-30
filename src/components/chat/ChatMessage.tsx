@@ -1,9 +1,19 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Bot, Volume2, VolumeX, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import { speak, stopSpeaking, speechSupported } from '../../utils/speech';
 import { submitFeedback, Rating } from '../../services/feedback';
 import { useAuth } from '../../context/AuthContext';
+
+// Replies are model output (and may quote text from external feeds), so they are never
+// inserted as raw HTML: DOMPurify removes scripts, event handlers and javascript: links.
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'A') {
+    node.setAttribute('target', '_blank');
+    node.setAttribute('rel', 'noopener noreferrer');
+  }
+});
 
 export interface ChatMessageProps {
   /** BCP-47 tag from the language selector, used to pick the read-aloud voice. */
@@ -85,9 +95,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const renderedContent = useMemo(() => {
     if (isUser) return message.content;
     try {
-      return marked.parse(message.content) as string;
+      return DOMPurify.sanitize(marked.parse(message.content) as string);
     } catch {
-      return message.content;
+      return DOMPurify.sanitize(message.content);
     }
   }, [message.content, isUser]);
 

@@ -18,6 +18,9 @@ export interface UserContext {
   interests?: string[];
 }
 
+/** An error whose message is safe and useful to show to the user as is. */
+class UserFacingError extends Error {}
+
 export function ageToBand(age?: number | null): string | undefined {
   if (age == null || !Number.isFinite(age) || age <= 0) return undefined;
   if (age < 18) return 'under 18';
@@ -72,6 +75,15 @@ export async function sendMessage(
       body: JSON.stringify(payload),
     });
 
+    if (response.status === 429) {
+      // The back end sends a readable reason (daily model limit or too many requests).
+      let detail = 'WeatherLY is busy right now. Please try again in a little while.';
+      try {
+        const body = await response.json();
+        if (typeof body?.detail === 'string') detail = body.detail;
+      } catch { /* keep default */ }
+      throw new UserFacingError(detail);
+    }
     if (!response.ok) {
       throw new Error(`Server returned HTTP ${response.status}`);
     }
@@ -80,6 +92,7 @@ export async function sendMessage(
     return data.reply;
   } catch (error) {
     console.error('WeatherLY API Error:', error);
+    if (error instanceof UserFacingError) throw error;
     throw new Error("WeatherLY couldn't reach the weather service right now. Please try again.");
   }
 }
